@@ -27,7 +27,9 @@ Pattern: **the system suggests, a human decides.** The AI never sends replies or
 | `scripts/eval-manual.ts` | Scores one pasted run and saves it |
 | `results/raw/<label>.json` | AI output exactly as pasted |
 | `results/<label>.json` | Scored run |
-| `app/page.tsx` | Agent workspace: AI output vs. answer key |
+| `app/page.tsx` | Agent workspace: inbox, case timeline, recommendation, reply draft, policy and approval status |
+| `lib/caseInsights.ts` | Display helpers for the workspace: policy checks, summary, draft reply (no LLM) |
+| `app/orders/page.tsx`, `app/policies/page.tsx` | Order list and the policy text |
 | `app/run/page.tsx` | Browser-only eval for non-technical users |
 | `app/eval/page.tsx` | Comparison of AI runs, plus rules evaluation |
 | `docs/ai-log.md` | Log of AI experiments and decisions |

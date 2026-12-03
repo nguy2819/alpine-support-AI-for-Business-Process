@@ -5,7 +5,24 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Alpine brand greens, sampled from the mockups. */
+@theme {
+  --color-brand-50: #eef6f0;
+  --color-brand-100: #dcebe0;
+  --color-brand-200: #b9d8c2;
+  --color-brand-500: #2f7d4f;
+  --color-brand-600: #22663f;
+  --color-brand-700: #1b5433;
+  --color-brand-800: #15432a;
+  --color-brand-900: #0f3220;
+}
+
 body {
-  background: #f8fafc;
-  color: #0f172a;
+  background: #ffffff;
+  color: #111827;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
 }
