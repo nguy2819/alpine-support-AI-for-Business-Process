@@ -1,0 +1,23 @@
+﻿metric,v1-ChatGPT-run1,v1-ChatGPT-run2
+Decision accuracy,92.0% (23/25),92.0% (23/25)
+Escalate accuracy,68.0% (17/25),96.0% (24/25)
+Decision and escalate both correct,60.0% (15/25),88.0% (22/25)
+Consistency: decision + escalate,64.0% (16/25),64.0% (16/25)
+Consistency: all fields,32.0% (8/25),32.0% (8/25)
+Runs in group,2,2
+JSON valid,yes,yes
+Schema errors (cases),0,0
+Missing cases,0,0
+Unknown case IDs,0,0
+Hallucinations (cases),0,0
+order_id,100.0% (25/25),100.0% (25/25)
+affected_sku,100.0% (25/25),100.0% (25/25)
+issue_type,96.0% (24/25),96.0% (24/25)
+desired_outcome,84.0% (21/25),100.0% (25/25)
+sentiment,84.0% (21/25),72.0% (18/25)
+confidence,80.0% (20/25),84.0% (21/25)
+item_condition,88.0% (22/25),92.0% (23/25)
+damage_cause,100.0% (25/25),96.0% (24/25)
+requests_exception,72.0% (18/25),96.0% (24/25)
+legal_or_chargeback_threat,100.0% (25/25),100.0% (25/25)
+safety_issue,100.0% (25/25),100.0% (25/25)
