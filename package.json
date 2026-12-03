@@ -8,9 +8,12 @@
     "start": "next start",
     "lint": "eslint",
     "test:rules": "tsx scripts/test-rules.ts",
-    "eval:manual": "tsx scripts/eval-manual.ts"
+    "eval:manual": "tsx scripts/eval-manual.ts",
+    "claude:extract": "tsx --env-file=.env.local scripts/run-claude.ts",
+    "claude:replies": "tsx --env-file=.env.local scripts/run-replies.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "lucide-react": "^1.86.0",
     "next": "16.4.6",
     "react": "19.3.0",

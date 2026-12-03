@@ -42,7 +42,17 @@ npm run dev          # http://localhost:3000
 npm run test:rules   # rules accuracy on the answer-key extraction
 npm run eval:manual -- --file results/raw/v1-claude-run1.json --label v1-claude-run1
 npm run build
+
+# Claude API (needs ANTHROPIC_API_KEY in .env.local; costs money)
+npm run claude:extract -- --runs 1 --cases TC01   # quick test, not saved
+npm run claude:extract -- --runs 5                # v2 prompt, saves results/v2-claude-opus-run1..5
+npm run claude:extract -- --runs 3 --prompt v1    # v1 prompt for comparison
+npm run claude:replies                            # draft + grade 25 replies, saves results/replies/
 ```
+
+## Claude API
+
+`lib/ai/claude.ts` calls `claude-opus-5-5` for extraction, reply drafting, and grading (LLM as judge). The key is read from the server environment only. The live "Run AI live" button posts to `app/api/analyze/route.ts`, which accepts only one of the 25 case IDs (no free text), only same-origin requests, and is rate limited. The real spending cap is the limit set in the Claude Console. Without `ANTHROPIC_API_KEY` the route answers 503 and the rest of the site still works from the saved results.
 
 ## Manual AI runs
 

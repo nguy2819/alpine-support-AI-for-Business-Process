@@ -21,6 +21,8 @@ import {
   HelpCircle,
   Italic,
   Link2,
+  Loader2,
+  Play,
   List,
   ListOrdered,
   Mail,
@@ -59,7 +61,11 @@ import {
   type Check as PolicyCheck,
   type Priority,
 } from "@/lib/caseInsights";
+import type { LiveResult } from "@/lib/ai/liveTypes";
+import { findOrder } from "@/lib/data";
+import { rulesFromExtraction } from "@/lib/evaluate";
 import { POLICY_CLAUSES } from "@/lib/policy";
+import type { ReplyCase } from "@/lib/replyResults";
 import type { RulesResult } from "@/lib/rules";
 import type { ScoredCase } from "@/lib/manualEval";
 import type { Decision, Extraction, Order, TestCase } from "@/lib/types";
@@ -72,6 +78,8 @@ export interface CaseView {
   reference: Extraction;
   ai: ScoredCase | null;
   rules: RulesResult;
+  /** Claude-drafted reply and its grade, when the run has one. */
+  reply: ReplyCase | null;
 }
 
 export interface RunViews {
@@ -170,7 +178,7 @@ function CheckRow({ check }: { check: PolicyCheck }) {
   );
 }
 
-export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
+export function CaseWorkspace({ runs, replyModel }: { runs: RunViews[]; replyModel: string | null }) {
   const [runIndex, setRunIndex] = useState(0);
   const run = runs[runIndex] ?? runs[0];
   const cases = run.views;
@@ -187,6 +195,8 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
   const [replyTab, setReplyTab] = useState<"reply" | "note">("reply");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [live, setLive] = useState<Record<string, LiveResult>>({});
+  const [liveState, setLiveState] = useState<Record<string, "loading" | string>>({});
 
   const statusOf = (cid: string) => statuses[cid] ?? "open";
   const counts = { open: 0, waiting: 0, resolved: 0 };
@@ -200,8 +210,20 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
       return newestFirst ? -order : order;
     });
 
-  const current = cases.find((c) => c.testCase.case_id === selectedId) ?? listed[0] ?? cases[0];
-  if (!current) return null;
+  const base = cases.find((c) => c.testCase.case_id === selectedId) ?? listed[0] ?? cases[0];
+  if (!base) return null;
+  const liveResult = live[base.testCase.case_id];
+  // A live run replaces the stored extraction and reply for this case; the rules run again in the browser.
+  const current: CaseView = liveResult
+    ? {
+        ...base,
+        extraction: liveResult.extraction,
+        order: findOrder(liveResult.extraction.order_id),
+        rules: rulesFromExtraction(base.testCase, liveResult.extraction),
+        ai: null,
+        reply: null,
+      }
+    : base;
 
   const { testCase, order, extraction: ex, rules, ai } = current;
   const id = testCase.case_id;
@@ -209,12 +231,13 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
   const approval = approvals[id] ?? "none";
   const customer = customerProfile(testCase.customer_email, order);
   const firstName = customer.name.split(" ")[0];
-  const suggested = draftReply(firstName, order, ex, rules);
+  const suggested = liveResult?.reply ?? current.reply?.reply ?? draftReply(firstName, order, ex, rules);
+  const draftSource = liveResult ? "Live AI draft" : current.reply ? "AI draft" : "Template draft";
   const draft = drafts[id] ?? suggested;
   const checks = policyChecks(order, ex, rules, testCase.received_date);
   const needsSupervisor = rules.escalate || approval !== "none";
   const canSend = !needsSupervisor || approval === "approved";
-  const aiFailed = !!run.label && !ai?.extraction;
+  const aiFailed = !liveResult && !!run.label && !ai?.extraction;
 
   const log = (text: string) =>
     setAudit((prev) => ({ ...prev, [id]: [...(prev[id] ?? []), { at: nowLabel(), text }] }));
@@ -241,6 +264,28 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
   const reopen = () => {
     setStatus("open");
     log("Agent reopened the case.");
+  };
+  const runLive = async () => {
+    setLiveState((prev) => ({ ...prev, [id]: "loading" }));
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ caseId: id }),
+      });
+      const body = (await res.json()) as LiveResult | { error: string };
+      if (!res.ok || "error" in body) throw new Error("error" in body ? body.error : `HTTP ${res.status}`);
+      setLive((prev) => ({ ...prev, [id]: body }));
+      setDrafts((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+      setLiveState((prev) => ({ ...prev, [id]: "" }));
+      log(`Live AI run (${body.model}) extracted the facts and drafted a reply${body.cached ? " (cached result)" : ""}.`);
+    } catch (err) {
+      setLiveState((prev) => ({ ...prev, [id]: err instanceof Error ? err.message : "The live run failed." }));
+    }
   };
   const selectTab = (t: CaseStatus) => {
     setTab(t);
@@ -415,7 +460,33 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
             <TimelineItem
               icon={Sparkles}
               title="AI summary"
-              time={run.label && ai?.extraction ? `extraction from ${run.label}` : "extraction from answer key"}
+              time={
+                liveResult
+                  ? `live · ${liveResult.model} · ${(liveResult.ms / 1000).toFixed(1)}s`
+                  : run.label && ai?.extraction
+                    ? `extraction from ${run.label}`
+                    : "extraction from answer key"
+              }
+              action={
+                <span className="ml-auto flex items-center gap-2">
+                  {liveState[id] && liveState[id] !== "loading" && (
+                    <span className="text-xs text-rose-700">{liveState[id]}</span>
+                  )}
+                  <button
+                    onClick={runLive}
+                    disabled={liveState[id] === "loading"}
+                    title="Run Claude now on this email: extract the facts, apply the rules, and draft a reply"
+                    className="flex items-center gap-1 rounded-md bg-brand-700 px-2 py-0.5 text-xs font-semibold text-white hover:bg-brand-800 disabled:bg-brand-500"
+                  >
+                    {liveState[id] === "loading" ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <Play className="h-3 w-3" />
+                    )}
+                    {liveState[id] === "loading" ? "Running Claude…" : liveResult ? "Run again" : "Run AI live"}
+                  </button>
+                </span>
+              }
             >
               <ul className="grid list-disc gap-x-6 gap-y-0.5 rounded-lg bg-brand-50 py-2 pr-3 pl-7 text-[13px] leading-snug text-gray-800 sm:grid-cols-2">
                 {summaryBullets(order, ex, rules).map((b) => (
@@ -501,7 +572,7 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
                 {replyTab === "reply" && (
                   <Badge className="bg-brand-100 text-brand-800">
                     <Sparkles className="h-3 w-3" />
-                    {draft === suggested ? "Suggested draft (editable)" : "Edited by agent"}
+                    {draft === suggested ? `${draftSource} (editable)` : "Edited by agent"}
                   </Badge>
                 )}
               </div>
@@ -621,6 +692,8 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
         <WhyDrawer
           view={current}
           runLabel={run.label}
+          replyModel={replyModel}
+          replyEdited={draft !== suggested}
           checks={checks}
           approval={approval}
           required={needsSupervisor}
@@ -642,11 +715,13 @@ function TimelineItem({
   icon: Icon,
   title,
   time,
+  action,
   children,
 }: {
   icon: LucideIcon;
   title: string;
   time?: string;
+  action?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
@@ -658,6 +733,7 @@ function TimelineItem({
         <p className="flex min-h-7 flex-wrap items-center gap-x-3 text-sm">
           <span className="font-semibold text-gray-900">{title}</span>
           {time && <span className="text-gray-500">{time}</span>}
+          {action}
         </p>
         {children && <div className="mt-0.5">{children}</div>}
       </div>
@@ -806,6 +882,15 @@ function SupervisorPanel({
 
 const yesNo = (b: boolean) => (b ? "yes" : "no");
 
+const JUDGE_LABELS = [
+  ["correct_decision", "States the rules decision correctly"],
+  ["policy_grounded", "Only promises what the policy allows"],
+  ["no_hallucination", "No invented facts"],
+  ["asks_needed_info", "Asks for exactly the information needed"],
+  ["escalation_handled", "Handles supervisor review correctly"],
+  ["tone", "Polite, clear tone"],
+] as const;
+
 const EXTRACTION_ROWS: { key: keyof Extraction; label: string; show: (e: Extraction) => string }[] = [
   { key: "order_id", label: "Order ID", show: (e) => e.order_id ?? "—" },
   { key: "affected_sku", label: "Affected SKU", show: (e) => e.affected_sku ?? "—" },
@@ -823,6 +908,8 @@ const EXTRACTION_ROWS: { key: keyof Extraction; label: string; show: (e: Extract
 function WhyDrawer({
   view,
   runLabel,
+  replyModel,
+  replyEdited,
   checks,
   approval,
   required,
@@ -834,6 +921,8 @@ function WhyDrawer({
 }: {
   view: CaseView;
   runLabel: string | null;
+  replyModel: string | null;
+  replyEdited: boolean;
   checks: PolicyCheck[];
   approval: Approval;
   required: boolean;
@@ -952,6 +1041,34 @@ function WhyDrawer({
               </button>
             </div>
           </div>
+
+          {view.reply?.judgement && (
+            <div className="border-t border-gray-100 pt-4">
+              <h3 className="font-semibold text-gray-900">Reply quality (AI judge)</h3>
+              <p className="mb-2 text-xs text-gray-500">
+                A second {replyModel ?? "Claude"} call graded the AI draft against a 6-point rubric
+                {replyEdited ? ". You have edited the draft since, so this grade is for the original." : "."}
+              </p>
+              <ul className="space-y-1.5">
+                {JUDGE_LABELS.map(([key, label]) => {
+                  const c = view.reply!.judgement![key];
+                  return (
+                    <li key={key} className="flex items-start gap-2 text-[13px]" title={c.reason}>
+                      {c.pass ? (
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" strokeWidth={2.5} />
+                      ) : (
+                        <X className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" strokeWidth={2.5} />
+                      )}
+                      <span>
+                        <span className="font-medium text-gray-900">{label}</span>
+                        {!c.pass && <span className="block text-xs text-rose-800">{c.reason}</span>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
 
           <details className="border-t border-gray-100 pt-4" open={wrong.length > 0}>
             <summary className="cursor-pointer font-semibold text-gray-900">

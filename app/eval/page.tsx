@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { pct, runRulesEval, type CaseEval } from "@/lib/evaluate";
 import { readRunResults } from "@/lib/manualResults";
 import { ComparisonTable, Mark, WrongCases } from "@/components/run-report";
+import { ExperimentSummary, ReplyQuality } from "@/components/eval-summary";
+import { readReplyRuns } from "@/lib/replyResults";
 
 export const metadata: Metadata = {
   title: "Eval – Alpine Outdoor Support Copilot",
@@ -64,14 +66,42 @@ export default function EvalPage() {
   const s = runRulesEval();
   const failed = s.results.filter((r) => !r.passed);
   const runs = readRunResults();
+  const replyRuns = readReplyRuns();
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-10 p-4 sm:p-6">
       <section className="space-y-3">
         <div>
-          <h1 className="text-xl font-semibold">AI extraction comparison</h1>
+          <h1 className="text-xl font-semibold">Experiment summary</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Each label is one manual run on claude.ai, scored through the full pipeline (AI extraction → rules) against
+            Every configuration reads the same 25 customer emails. Its extraction goes through the rules engine, and the
+            resulting decision and escalation are compared with the answer key. Consistency asks whether repeated runs
+            of the same configuration give the same answer, right or wrong. The ChatGPT row comes from the team&apos;s
+            earlier manual runs, which were scored the same way but whose raw outputs were not kept.
+          </p>
+        </div>
+        <ExperimentSummary runs={runs} />
+      </section>
+
+      {replyRuns.map((r) => (
+        <section key={r.label} className="space-y-3">
+          <div>
+            <h2 className="text-lg font-semibold">Reply quality</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              For each case, Claude drafts the customer reply from the rules decision. A second Claude call then grades
+              the draft against a 6-point rubric (LLM as judge). A grade is a pass only when the judge is sure; the
+              team spot-checks a sample by hand to confirm the judge is reliable.
+            </p>
+          </div>
+          <ReplyQuality run={r} />
+        </section>
+      ))}
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-lg font-semibold">AI extraction runs</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Each label is one run, scored through the full pipeline (AI extraction → rules) against
             the answer key. Failed or missing cases count as wrong. Confidence counts as correct within ±0.10. Runs
             named <code className="rounded bg-slate-100 px-1 font-mono text-xs">name-run1</code>,{" "}
             <code className="rounded bg-slate-100 px-1 font-mono text-xs">name-run2</code> form one group for

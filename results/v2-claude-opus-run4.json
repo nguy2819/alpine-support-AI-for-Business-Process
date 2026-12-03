@@ -1,0 +1,668 @@
+{
+  "label": "v2-claude-opus-run4",
+  "group": "v2-claude-opus",
+  "sourceFile": "Claude API · claude-opus-5-5 · extract_v2 · one call per case · 2026-12-03",
+  "importedAt": "2026-12-03T21:58:52.165Z",
+  "jsonValid": true,
+  "jsonError": null,
+  "fenced": false,
+  "unknownCaseIds": [],
+  "duplicateCaseIds": [],
+  "total": 25,
+  "validCases": 25,
+  "schemaErrors": 0,
+  "missingCases": 0,
+  "hallucinationCases": 0,
+  "decisionCorrect": 24,
+  "escalateCorrect": 25,
+  "bothCorrect": 24,
+  "fieldCorrect": {
+    "order_id": 25,
+    "affected_sku": 25,
+    "issue_type": 24,
+    "desired_outcome": 25,
+    "sentiment": 18,
+    "confidence": 24,
+    "item_condition": 25,
+    "damage_cause": 25,
+    "requests_exception": 25,
+    "legal_or_chargeback_threat": 25,
+    "safety_issue": 25
+  },
+  "cases": [
+    {
+      "caseId": "TC01",
+      "extraction": {
+        "order_id": "AO-10001",
+        "affected_sku": "ALP-DP35",
+        "issue_type": "return",
+        "desired_outcome": "refund",
+        "sentiment": "neutral",
+        "confidence": 0.97,
+        "item_condition": "unused",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "eligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC02",
+      "extraction": {
+        "order_id": "AO-10002",
+        "affected_sku": "RDG-TNT2",
+        "issue_type": "return",
+        "desired_outcome": "refund",
+        "sentiment": "neutral",
+        "confidence": 0.97,
+        "item_condition": "unused",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "eligible",
+      "escalate": true,
+      "escalationReasons": [
+        "refund_over_threshold"
+      ],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC03",
+      "extraction": {
+        "order_id": "AO-10003",
+        "affected_sku": "TRK-POLE",
+        "issue_type": "return",
+        "desired_outcome": "refund",
+        "sentiment": "neutral",
+        "confidence": 0.93,
+        "item_condition": "unused",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [
+        "sentiment"
+      ],
+      "decision": "ineligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC04",
+      "extraction": {
+        "order_id": "AO-10003",
+        "affected_sku": "ALP-MBL-W",
+        "issue_type": "return",
+        "desired_outcome": "refund",
+        "sentiment": "neutral",
+        "confidence": 0.95,
+        "item_condition": "unused",
+        "damage_cause": "unknown",
+        "requests_exception": true,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "ineligible",
+      "escalate": true,
+      "escalationReasons": [
+        "exception_request"
+      ],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC05",
+      "extraction": {
+        "order_id": "AO-10004",
+        "affected_sku": "ALP-DJK-M",
+        "issue_type": "warranty",
+        "desired_outcome": "replacement",
+        "sentiment": "neutral",
+        "confidence": 0.95,
+        "item_condition": "used",
+        "damage_cause": "defect",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "eligible",
+      "escalate": true,
+      "escalationReasons": [
+        "refund_over_threshold"
+      ],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC06",
+      "extraction": {
+        "order_id": "AO-10005",
+        "affected_sku": "GRN-HB39",
+        "issue_type": "warranty",
+        "desired_outcome": "repair",
+        "sentiment": "negative",
+        "confidence": 0.93,
+        "item_condition": "used",
+        "damage_cause": "defect",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "ineligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC07",
+      "extraction": {
+        "order_id": "AO-10006",
+        "affected_sku": "BLZ-STV",
+        "issue_type": "damaged_item",
+        "desired_outcome": "replacement",
+        "sentiment": "neutral",
+        "confidence": 0.95,
+        "item_condition": "unknown",
+        "damage_cause": "shipping",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "eligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC08",
+      "extraction": {
+        "order_id": "AO-10007",
+        "affected_sku": "CLR-PAD",
+        "issue_type": "missing_item",
+        "desired_outcome": "replacement",
+        "sentiment": "neutral",
+        "confidence": 0.95,
+        "item_condition": "unknown",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "eligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC09",
+      "extraction": {
+        "order_id": "AO-10008",
+        "affected_sku": "ALP-RJ-M-BLU",
+        "issue_type": "wrong_item",
+        "desired_outcome": "replacement",
+        "sentiment": "neutral",
+        "confidence": 0.95,
+        "item_condition": "unknown",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "eligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC10",
+      "extraction": {
+        "order_id": "AO-10009",
+        "affected_sku": "LMN-HL300-CL",
+        "issue_type": "return",
+        "desired_outcome": "refund",
+        "sentiment": "neutral",
+        "confidence": 0.95,
+        "item_condition": "unused",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "ineligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC11",
+      "extraction": {
+        "order_id": "AO-10010",
+        "affected_sku": "AQP-FLT",
+        "issue_type": "damaged_item",
+        "desired_outcome": "refund",
+        "sentiment": "neutral",
+        "confidence": 0.93,
+        "item_condition": "unknown",
+        "damage_cause": "shipping",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [
+        "sentiment"
+      ],
+      "decision": "ineligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC12",
+      "extraction": {
+        "order_id": "AO-10011",
+        "affected_sku": "VCT-GPS",
+        "issue_type": "return",
+        "desired_outcome": "refund",
+        "sentiment": "angry",
+        "confidence": 0.93,
+        "item_condition": "unknown",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": true,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "eligible",
+      "escalate": true,
+      "escalationReasons": [
+        "refund_over_threshold",
+        "angry_customer",
+        "legal_or_chargeback_threat"
+      ],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC13",
+      "extraction": {
+        "order_id": "AO-10012",
+        "affected_sku": "TRF-MEAL",
+        "issue_type": "return",
+        "desired_outcome": "refund",
+        "sentiment": "neutral",
+        "confidence": 0.85,
+        "item_condition": "opened",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [
+        "sentiment"
+      ],
+      "decision": "ineligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC14",
+      "extraction": {
+        "order_id": "AO-10012",
+        "affected_sku": "ALP-KDP18",
+        "issue_type": "return",
+        "desired_outcome": "store_credit",
+        "sentiment": "neutral",
+        "confidence": 0.93,
+        "item_condition": "unused",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [
+        "sentiment"
+      ],
+      "decision": "eligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC15",
+      "extraction": {
+        "order_id": "AO-10013",
+        "affected_sku": "ALP-FLC-W-S",
+        "issue_type": "missing_item",
+        "desired_outcome": "replacement",
+        "sentiment": "neutral",
+        "confidence": 0.92,
+        "item_condition": "unknown",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [
+        "sentiment"
+      ],
+      "decision": "ineligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC16",
+      "extraction": {
+        "order_id": "AO-10014",
+        "affected_sku": "ALP-HRN-M",
+        "issue_type": "warranty",
+        "desired_outcome": "replacement",
+        "sentiment": "neutral",
+        "confidence": 0.93,
+        "item_condition": "used",
+        "damage_cause": "defect",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": true
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "eligible",
+      "escalate": true,
+      "escalationReasons": [
+        "safety_concern"
+      ],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC17",
+      "extraction": {
+        "order_id": "AO-10015",
+        "affected_sku": "ALP-BTL1L",
+        "issue_type": "return",
+        "desired_outcome": "refund",
+        "sentiment": "neutral",
+        "confidence": 0.93,
+        "item_condition": "unused",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "eligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC18",
+      "extraction": {
+        "order_id": "AO-10015",
+        "affected_sku": "ALP-BTL1L",
+        "issue_type": "return",
+        "desired_outcome": "refund",
+        "sentiment": "neutral",
+        "confidence": 0.92,
+        "item_condition": "unused",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "ineligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC19",
+      "extraction": {
+        "order_id": null,
+        "affected_sku": null,
+        "issue_type": "warranty",
+        "desired_outcome": "unspecified",
+        "sentiment": "neutral",
+        "confidence": 0.85,
+        "item_condition": "used",
+        "damage_cause": "defect",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [
+        "sentiment"
+      ],
+      "decision": "needs_info",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC20",
+      "extraction": {
+        "order_id": "AO-99999",
+        "affected_sku": null,
+        "issue_type": "wrong_item",
+        "desired_outcome": "replacement",
+        "sentiment": "neutral",
+        "confidence": 0.9,
+        "item_condition": "unknown",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "needs_info",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC21",
+      "extraction": {
+        "order_id": "AO-10015",
+        "affected_sku": "ALP-BTL1L",
+        "issue_type": "other",
+        "desired_outcome": "unspecified",
+        "sentiment": "neutral",
+        "confidence": 0.5,
+        "item_condition": "unknown",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "needs_info",
+      "escalate": true,
+      "escalationReasons": [
+        "low_confidence"
+      ],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC22",
+      "extraction": {
+        "order_id": "AO-10007",
+        "affected_sku": "ALP-SB20",
+        "issue_type": "return",
+        "desired_outcome": "refund",
+        "sentiment": "neutral",
+        "confidence": 0.95,
+        "item_condition": "used",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [
+        "sentiment"
+      ],
+      "decision": "ineligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC23",
+      "extraction": {
+        "order_id": "AO-10001",
+        "affected_sku": "ALP-DP35",
+        "issue_type": "warranty",
+        "desired_outcome": "repair",
+        "sentiment": "neutral",
+        "confidence": 0.95,
+        "item_condition": "used",
+        "damage_cause": "accident",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "ineligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC24",
+      "extraction": {
+        "order_id": "AO-10009",
+        "affected_sku": "LMN-HL300-CL",
+        "issue_type": "other",
+        "desired_outcome": "refund",
+        "sentiment": "neutral",
+        "confidence": 0.5,
+        "item_condition": "unknown",
+        "damage_cause": "unknown",
+        "requests_exception": true,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [
+        "issue_type",
+        "confidence"
+      ],
+      "decision": "needs_info",
+      "escalate": true,
+      "escalationReasons": [
+        "low_confidence",
+        "exception_request"
+      ],
+      "decisionCorrect": false,
+      "escalateCorrect": true
+    },
+    {
+      "caseId": "TC25",
+      "extraction": {
+        "order_id": "AO-10008",
+        "affected_sku": "ALP-RJ-M-BLU",
+        "issue_type": "wrong_item",
+        "desired_outcome": "replacement",
+        "sentiment": "neutral",
+        "confidence": 0.93,
+        "item_condition": "unknown",
+        "damage_cause": "unknown",
+        "requests_exception": false,
+        "legal_or_chargeback_threat": false,
+        "safety_issue": false
+      },
+      "error": null,
+      "hallucinations": [],
+      "wrongFields": [],
+      "decision": "eligible",
+      "escalate": false,
+      "escalationReasons": [],
+      "decisionCorrect": true,
+      "escalateCorrect": true
+    }
+  ]
+}

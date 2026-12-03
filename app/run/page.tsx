@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Run eval – Alpine Outdoor Support Copilot",
 };
 
-const read = (...parts: string[]) => fs.readFileSync(path.join(process.cwd(), ...parts), "utf-8");
+const read = (...parts: string[]) => fs.readFileSync(path.join(/*turbopackIgnore: true*/ process.cwd(), ...parts), "utf-8");
 
 export default function RunPage() {
   const files: RunFile[] = [
