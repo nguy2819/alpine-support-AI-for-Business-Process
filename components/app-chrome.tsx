@@ -80,28 +80,29 @@ export function TopBar() {
 export function SideNav() {
   const isActive = useActive();
   return (
-    <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-52 shrink-0 flex-col border-r border-gray-200 bg-white lg:flex">
-      <nav className="flex flex-col gap-1 p-3">
+    <aside className="sticky top-[65px] hidden h-[calc(100vh-65px)] w-16 shrink-0 flex-col border-r border-gray-200 bg-white lg:flex 2xl:w-52">
+      <nav className="flex flex-col gap-1 p-2 2xl:p-3">
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = isActive(href);
           return (
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] transition-colors ${
+              title={label}
+              className={`flex items-center justify-center gap-3 rounded-lg px-3 py-2.5 text-[15px] transition-colors 2xl:justify-start ${
                 active ? "bg-brand-50 font-semibold text-brand-800" : "text-gray-700 hover:bg-gray-50"
               }`}
             >
-              <Icon className="h-5 w-5" strokeWidth={1.75} />
-              {label}
+              <Icon className="h-5 w-5 shrink-0" strokeWidth={1.75} />
+              <span className="hidden 2xl:inline">{label}</span>
             </Link>
           );
         })}
       </nav>
-      <div className="mx-4 border-t border-gray-200" />
-      <div className="mt-auto flex items-center gap-2 p-5 text-brand-700">
+      <div className="mx-3 border-t border-gray-200" />
+      <div className="mt-auto flex items-center justify-center gap-2 p-3 text-brand-700 2xl:justify-start 2xl:p-5">
         <Logo className="h-8 w-11" />
-        <span className="text-sm leading-tight font-semibold text-gray-800">
+        <span className="hidden text-sm leading-tight font-semibold text-gray-800 2xl:inline">
           Alpine
           <br />
           Outdoor

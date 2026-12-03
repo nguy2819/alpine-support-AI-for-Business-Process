@@ -8,7 +8,6 @@ import {
   Backpack,
   BedDouble,
   Bold,
-  CalendarDays,
   Check,
   ChevronDown,
   ChevronRight,
@@ -42,7 +41,6 @@ import {
   User,
   Users,
   UtensilsCrossed,
-  Wallet,
   Watch,
   X,
   type LucideIcon,
@@ -148,10 +146,10 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-[17px] font-semibold text-gray-900">
-          <Icon className="h-5 w-5 text-gray-700" strokeWidth={1.75} />
+    <section className="rounded-xl border border-gray-200 bg-white px-3.5 py-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-[15px] font-semibold text-gray-900">
+          <Icon className="h-4 w-4 text-gray-700" strokeWidth={1.75} />
           {title}
         </h2>
         {aside}
@@ -165,7 +163,7 @@ function CheckRow({ check }: { check: PolicyCheck }) {
   const Icon = check.ok === true ? Check : check.ok === false ? X : HelpCircle;
   const color = check.ok === true ? "text-brand-600" : check.ok === false ? "text-rose-600" : "text-amber-600";
   return (
-    <li className="flex items-start gap-2.5 text-sm text-gray-800">
+    <li className="flex items-start gap-2 text-[13px] leading-snug text-gray-800">
       <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${color}`} strokeWidth={2.5} />
       {check.label}
     </li>
@@ -188,6 +186,7 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
   const [audit, setAudit] = useState<Record<string, AuditEntry[]>>({});
   const [replyTab, setReplyTab] = useState<"reply" | "note">("reply");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   const statusOf = (cid: string) => statuses[cid] ?? "open";
   const counts = { open: 0, waiting: 0, resolved: 0 };
@@ -257,7 +256,7 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
   ];
 
   return (
-    <div className="flex flex-1 flex-col lg:h-[calc(100vh-4rem)] lg:flex-row lg:overflow-hidden">
+    <div className="flex flex-1 flex-col lg:h-[calc(100vh-65px)] lg:flex-none lg:flex-row lg:overflow-hidden">
       {/* Inbox */}
       <aside className="flex flex-col border-b border-gray-200 lg:w-[300px] lg:shrink-0 lg:border-r lg:border-b-0">
         <div className="px-4 pt-5 pb-3">
@@ -348,26 +347,27 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
       </aside>
 
       <div className="scroll-thin flex-1 lg:overflow-y-auto xl:flex xl:overflow-hidden">
-        {/* Case detail */}
-        <main className="scroll-thin min-w-0 flex-1 px-4 py-5 sm:px-6 xl:overflow-y-auto">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-2xl font-bold text-gray-900">
+        {/* Case detail: sized to fit one screen; only the reply box grows or shrinks. */}
+        <main className="scroll-thin flex min-w-0 flex-1 flex-col gap-3 px-4 py-4 sm:px-5 xl:overflow-y-auto">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-bold text-gray-900">
               {ISSUE_TITLE[ex.issue_type]} · {id}
             </h2>
             <div className="flex items-center gap-2">
-              <Badge className={`${STATUS_STYLE[status]} text-sm`}>{STATUS_LABEL[status]}</Badge>
-              <Badge className={`${PRIORITY_STYLE[priorityOf(rules)]} text-sm`}>{priorityOf(rules)}</Badge>
+              <Badge className={STATUS_STYLE[status]}>{STATUS_LABEL[status]}</Badge>
+              <Badge className={PRIORITY_STYLE[priorityOf(rules)]}>{priorityOf(rules)}</Badge>
               <MoreHorizontal className="ml-1 h-5 w-5 text-gray-600" />
             </div>
           </div>
 
           {/* Stepper */}
-          <ol className="mt-5 grid grid-cols-4">
+          <ol className="flex items-center gap-2">
             {steps.map((s, i) => (
-              <li key={s.title} className="relative flex flex-col items-center text-center">
-                {i > 0 && <span className="absolute top-4 right-1/2 h-0.5 w-full bg-gray-200" />}
+              <li key={s.title} className={`flex items-center gap-2 ${i > 0 ? "flex-1" : ""}`}>
+                {i > 0 && <span className="h-px flex-1 bg-gray-300" />}
                 <span
-                  className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${
+                  title={s.sub}
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                     s.state === "done"
                       ? "bg-brand-600 text-white"
                       : s.state === "warn"
@@ -375,61 +375,55 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
                         : "border-2 border-gray-700 bg-white text-gray-800"
                   }`}
                 >
-                  {s.state === "done" ? (
-                    <Check className="h-4 w-4" strokeWidth={3} />
-                  ) : s.state === "warn" ? (
-                    "!"
-                  ) : (
-                    i + 1
-                  )}
+                  {s.state === "done" ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : s.state === "warn" ? "!" : i + 1}
                 </span>
-                <span className="mt-2 text-sm font-semibold text-gray-900">{s.title}</span>
-                <span className="hidden text-xs text-gray-500 sm:block">{s.sub}</span>
+                <span className="text-sm font-semibold whitespace-nowrap text-gray-900">{s.title}</span>
               </li>
             ))}
           </ol>
 
           {/* Timeline */}
-          <h3 className="mt-7 text-xl font-bold text-gray-900">Case timeline</h3>
-          <ol className="relative mt-4 space-y-5 before:absolute before:top-4 before:bottom-4 before:left-4 before:w-px before:bg-gray-200">
-            <TimelineItem icon={Mail} title="Customer email" time={fmtDate(testCase.received_date)}>
-              <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap text-gray-800">
-                <span className="text-gray-500">From: {testCase.customer_email}</span>
-                {"\n"}
-                {testCase.message}
+          <ol className="relative space-y-2.5 before:absolute before:top-3 before:bottom-3 before:left-3.5 before:w-px before:bg-gray-200">
+            <TimelineItem icon={Mail} title="Customer email" time={`${fmtDate(testCase.received_date)} · ${testCase.customer_email}`}>
+              <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm leading-snug text-gray-800">
+                <p className={`whitespace-pre-wrap ${expanded[id] ? "" : "line-clamp-2"}`}>{testCase.message}</p>
+                {testCase.message.length > 160 && (
+                  <button
+                    onClick={() => setExpanded((prev) => ({ ...prev, [id]: !prev[id] }))}
+                    className="mt-0.5 text-xs font-medium text-brand-700 hover:underline"
+                  >
+                    {expanded[id] ? "Show less" : "Show full message"}
+                  </button>
+                )}
               </div>
             </TimelineItem>
 
             <TimelineItem
               icon={order ? Truck : AlertTriangle}
               title={!order ? "Order not found" : order.status === "delivered" ? "Order delivered" : "Order in transit"}
-              time={order?.delivery_date ? fmtDate(order.delivery_date) : undefined}
-            >
-              <p className="text-sm text-gray-700">
-                {!order
+              time={
+                !order
                   ? ex.order_id
-                    ? `No order matches ${ex.order_id}.`
-                    : "The customer did not give an order number."
-                  : order.status === "delivered"
-                    ? `Order ${order.order_id} was delivered to the customer.`
-                    : `Order ${order.order_id} is on its way (estimated ${
-                        order.estimated_delivery_date ? fmtDate(order.estimated_delivery_date) : "unknown"
-                      }).`}
-              </p>
-            </TimelineItem>
+                    ? `No order matches ${ex.order_id}`
+                    : "No order number given"
+                  : order.delivery_date
+                    ? `${fmtDate(order.delivery_date)} · ${order.order_id}`
+                    : `est. ${order.estimated_delivery_date ? fmtDate(order.estimated_delivery_date) : "unknown"} · ${order.order_id}`
+              }
+            />
 
             <TimelineItem
               icon={Sparkles}
               title="AI summary"
-              time={run.label && ai?.extraction ? `from ${run.label}` : "from answer key"}
+              time={run.label && ai?.extraction ? `extraction from ${run.label}` : "extraction from answer key"}
             >
-              <ul className="list-disc space-y-1 rounded-lg bg-brand-50 py-3 pr-4 pl-8 text-sm text-gray-800">
+              <ul className="grid list-disc gap-x-6 gap-y-0.5 rounded-lg bg-brand-50 py-2 pr-3 pl-7 text-[13px] leading-snug text-gray-800 sm:grid-cols-2">
                 {summaryBullets(order, ex, rules).map((b) => (
                   <li key={b}>{b}</li>
                 ))}
               </ul>
               {aiFailed && (
-                <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                <p className="mt-1 text-xs text-amber-800">
                   No valid AI extraction for this case, so the summary and decision use the answer key.
                 </p>
               )}
@@ -437,43 +431,37 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
           </ol>
 
           {/* Recommendation */}
-          <section className="mt-6 rounded-xl border border-brand-200 bg-brand-50/60 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-lg font-semibold text-gray-900">
-                <Sparkles className="h-5 w-5 text-brand-700" />
+          <section className="rounded-xl border border-brand-200 bg-brand-50/60 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="flex items-center gap-2 font-semibold text-gray-900">
+                <Sparkles className="h-4 w-4 text-brand-700" />
                 AI recommendation
               </h3>
-              <Badge className={`${DECISION_PILL[rules.decision]} text-sm`}>
+              <Badge className={DECISION_PILL[rules.decision]}>
                 {rules.decision === "eligible" ? <Check className="h-3.5 w-3.5" /> : null}
                 {DECISION_LABEL[rules.decision]}
               </Badge>
-            </div>
-            <p className="mt-2 text-[15px] leading-relaxed text-gray-800">{recommendation(ex, rules)}</p>
-            {rules.escalate && (
-              <ul className="mt-3 flex flex-wrap gap-1.5">
-                {rules.escalations.map((e) => (
-                  <Badge key={e.code} className="bg-amber-100 text-amber-900">
-                    <AlertTriangle className="h-3 w-3" />
-                    {humanize(e.code)}
-                  </Badge>
-                ))}
-              </ul>
-            )}
-            <div className="mt-3 flex justify-end">
+              {rules.escalations.map((e) => (
+                <Badge key={e.code} className="bg-amber-100 text-amber-900">
+                  <AlertTriangle className="h-3 w-3" />
+                  {humanize(e.code)}
+                </Badge>
+              ))}
               <button
                 onClick={() => setDrawerOpen(true)}
-                className="flex items-center gap-1 rounded-lg border border-brand-600 bg-white px-3 py-1.5 text-sm font-semibold text-brand-800 hover:bg-brand-50"
+                className="ml-auto flex items-center gap-0.5 rounded-md border border-brand-600 bg-white px-2 py-0.5 text-[13px] font-semibold whitespace-nowrap text-brand-800 hover:bg-brand-50"
               >
                 Why this recommendation?
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
+            <p className="mt-1.5 text-sm leading-snug text-gray-800">{recommendation(ex, rules)}</p>
           </section>
 
           {/* Reply */}
-          <section className="mt-6">
+          <section className="flex min-h-[200px] flex-1 flex-col">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex gap-4 text-[15px]">
+              <div className="flex gap-4 text-sm">
                 {(["reply", "note"] as const).map((t) => (
                   <button
                     key={t}
@@ -498,9 +486,9 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
               )}
             </div>
 
-            <div className="mt-2 overflow-hidden rounded-xl border border-gray-200">
-              <div className="flex items-center justify-between gap-2 border-b border-gray-100 bg-gray-50/70 px-3 py-2">
-                <div className="flex items-center gap-3 text-gray-600" aria-hidden>
+            <div className="mt-1.5 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200">
+              <div className="flex items-center justify-between gap-2 border-b border-gray-100 bg-gray-50/70 px-3 py-1.5">
+                <div className="flex items-center gap-3 text-gray-600 max-sm:hidden" aria-hidden>
                   <span className="flex items-center gap-1 pr-2 text-sm">
                     Paragraph <ChevronDown className="h-3.5 w-3.5" />
                   </span>
@@ -522,22 +510,20 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
                   value={draft}
                   onChange={(e) => setDrafts((prev) => ({ ...prev, [id]: e.target.value }))}
                   readOnly={done}
-                  rows={11}
-                  className="block w-full resize-y px-4 py-3 text-sm leading-relaxed text-gray-900 outline-none read-only:bg-gray-50 read-only:text-gray-600"
+                  className="block min-h-[90px] w-full flex-1 resize-none px-4 py-2.5 text-sm leading-relaxed text-gray-900 outline-none read-only:bg-gray-50 read-only:text-gray-600"
                 />
               ) : (
                 <textarea
                   value={notes[id] ?? ""}
                   onChange={(e) => setNotes((prev) => ({ ...prev, [id]: e.target.value }))}
-                  rows={6}
                   placeholder="Notes for your team. The customer never sees these."
-                  className="block w-full resize-y bg-amber-50/40 px-4 py-3 text-sm text-gray-900 outline-none"
+                  className="block min-h-[90px] w-full flex-1 resize-none bg-amber-50/40 px-4 py-2.5 text-sm text-gray-900 outline-none"
                 />
               )}
             </div>
 
             {done ? (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm text-brand-900">
                 <span className="flex items-center gap-2">
                   <Check className="h-4 w-4" /> Reply marked as sent. Case resolved.
                 </span>
@@ -546,8 +532,12 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
                 </button>
               </div>
             ) : (
-              <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
-                {!canSend && (
+              <div className="mt-2.5 flex flex-wrap items-center justify-end gap-3">
+                {canSend ? (
+                  <span className="mr-auto text-xs text-gray-500">
+                    Prototype: nothing is sent and no refund is issued.
+                  </span>
+                ) : (
                   <span className="mr-auto flex items-center gap-1.5 text-sm text-amber-800">
                     <Clock className="h-4 w-4" /> Needs supervisor approval before sending.
                   </span>
@@ -555,7 +545,7 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
                 {approval === "none" && (
                   <button
                     onClick={escalate}
-                    className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                    className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50"
                   >
                     <ArrowUpRight className="h-4 w-4" /> Escalate
                   </button>
@@ -563,58 +553,54 @@ export function CaseWorkspace({ runs }: { runs: RunViews[] }) {
                 <button
                   onClick={sendAndResolve}
                   disabled={!canSend}
-                  className="flex items-center gap-2 rounded-lg bg-brand-700 px-6 py-2.5 text-[15px] font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+                  className="flex items-center gap-2 rounded-lg bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:bg-gray-300"
                 >
                   <Send className="h-4 w-4" /> Send &amp; resolve
                 </button>
               </div>
             )}
-            <p className="mt-3 text-xs text-gray-500">
-              Prototype: nothing is sent to the customer and no refund is issued. The draft is built from the policy
-              and the rules decision.
-            </p>
           </section>
         </main>
 
         {/* Context column */}
-        <aside className="scroll-thin space-y-4 border-t border-gray-200 bg-white p-4 xl:w-[380px] xl:shrink-0 xl:overflow-y-auto xl:border-t-0 xl:border-l">
+        <aside className="scroll-thin flex flex-col gap-2.5 border-t border-gray-200 bg-white p-3 xl:w-[360px] xl:shrink-0 xl:overflow-y-auto xl:border-t-0 xl:border-l">
           <Panel icon={User} title="Customer" aside={<MoreHorizontal className="h-5 w-5 text-gray-500" />}>
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-lg font-semibold text-brand-800">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-800">
                 {customer.initials}
               </span>
               <div className="min-w-0">
-                <p className="text-[17px] font-semibold text-gray-900">{customer.name}</p>
-                <p className="truncate text-sm text-gray-700">{customer.email}</p>
+                <p className="font-semibold text-gray-900">{customer.name}</p>
+                <p className="truncate text-sm text-gray-600">{customer.email}</p>
               </div>
             </div>
-            <dl className="mt-4 space-y-2.5 text-sm">
-              <InfoRow icon={Wallet} label="Lifetime value">
-                <span className="text-base font-semibold text-brand-700">{usd(customer.lifetimeValue)}</span>
-              </InfoRow>
-              <InfoRow icon={CalendarDays} label="Customer since">
-                {customer.since ? fmtDate(customer.since) : "—"}
-              </InfoRow>
-              <InfoRow icon={Package} label="Orders">
-                {customer.orderCount || "none on file"}
-              </InfoRow>
+            <dl className="mt-2.5 grid grid-cols-3 gap-2 text-center">
+              <Stat label="Lifetime value">
+                <span className="text-brand-700">{usd(customer.lifetimeValue)}</span>
+              </Stat>
+              <Stat label="Customer since">
+                {customer.since
+                  ? new Date(`${customer.since}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })
+                  : "—"}
+              </Stat>
+              <Stat label="Orders">{customer.orderCount}</Stat>
             </dl>
           </Panel>
 
           <OrderPanel order={order} rules={rules} orderId={ex.order_id} />
 
           <Panel icon={ShieldCheck} title="Policy status">
-            <div className={`flex items-center gap-2 rounded-lg px-3 py-2.5 font-semibold ${DECISION_PILL[rules.decision]}`}>
+            <div className={`flex items-center gap-2 rounded-lg px-3 py-1.5 font-semibold ${DECISION_PILL[rules.decision]}`}>
               {rules.decision === "eligible" ? (
-                <Check className="h-5 w-5 rounded-full bg-brand-600 p-0.5 text-white" strokeWidth={3} />
+                <Check className="h-4 w-4 rounded-full bg-brand-600 p-0.5 text-white" strokeWidth={3} />
               ) : rules.decision === "ineligible" ? (
-                <X className="h-5 w-5 rounded-full bg-rose-600 p-0.5 text-white" strokeWidth={3} />
+                <X className="h-4 w-4 rounded-full bg-rose-600 p-0.5 text-white" strokeWidth={3} />
               ) : (
-                <HelpCircle className="h-5 w-5" />
+                <HelpCircle className="h-4 w-4" />
               )}
               {DECISION_LABEL[rules.decision]}
             </div>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-2 space-y-1.5">
               {checks.map((c) => (
                 <CheckRow key={c.label} check={c} />
               ))}
@@ -661,32 +647,29 @@ function TimelineItem({
   icon: LucideIcon;
   title: string;
   time?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   return (
-    <li className="relative flex gap-4">
-      <span className="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-brand-700">
-        <Icon className="h-4 w-4" />
+    <li className="relative flex gap-3">
+      <span className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-brand-700">
+        <Icon className="h-3.5 w-3.5" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="flex items-baseline gap-3">
+        <p className="flex min-h-7 flex-wrap items-center gap-x-3 text-sm">
           <span className="font-semibold text-gray-900">{title}</span>
-          {time && <span className="text-sm text-gray-500">{time}</span>}
+          {time && <span className="text-gray-500">{time}</span>}
         </p>
-        <div className="mt-1.5">{children}</div>
+        {children && <div className="mt-0.5">{children}</div>}
       </div>
     </li>
   );
 }
 
-function InfoRow({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: React.ReactNode }) {
+function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3">
-      <dt className="flex items-center gap-2.5 text-gray-700">
-        <Icon className="h-4 w-4 text-gray-500" />
-        {label}
-      </dt>
-      <dd className="text-right text-gray-900">{children}</dd>
+    <div className="rounded-lg bg-gray-50 px-1 py-1.5">
+      <dd className="text-sm font-semibold text-gray-900">{children}</dd>
+      <dt className="text-[11px] text-gray-500">{label}</dt>
     </div>
   );
 }
@@ -707,42 +690,34 @@ function OrderPanel({ order, rules, orderId }: { order: Order | null; rules: Rul
   const delivered = order.status === "delivered";
   return (
     <Panel icon={Package} title={`Order · ${order.order_id}`} aside={<ExternalLink className="h-4 w-4 text-gray-500" />}>
-      <div className="flex gap-4">
-        <span className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-50 to-brand-100 text-brand-700">
-          <Icon className="h-11 w-11" strokeWidth={1.5} />
+      <div className="flex gap-3">
+        <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-50 to-brand-100 text-brand-700">
+          <Icon className="h-8 w-8" strokeWidth={1.5} />
         </span>
         <div className="min-w-0">
-          <p className="font-semibold text-gray-900">{item.name}</p>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm leading-snug font-semibold text-gray-900">{item.name}</p>
+          <p className="text-xs text-gray-600">
             {item.brand} · {item.category}
+            {others > 0 && ` · +${others} more item${others > 1 ? "s" : ""}`}
           </p>
-          <p className="mt-1 text-lg font-semibold text-gray-900">
-            {usd(item.unit_price)}
-            {item.quantity > 1 && <span className="text-sm font-normal text-gray-500"> × {item.quantity}</span>}
-          </p>
-          <div className="mt-1 flex flex-wrap gap-1">
-            {rules.item && <Badge className="bg-brand-100 text-brand-800">affected item</Badge>}
+          <p className="mt-0.5 flex flex-wrap items-center gap-1.5">
+            <span className="font-semibold text-gray-900">
+              {usd(item.unit_price)}
+              {item.quantity > 1 && <span className="text-sm font-normal text-gray-500"> × {item.quantity}</span>}
+            </span>
             {item.final_sale && <Badge className="bg-rose-100 text-rose-800">final sale</Badge>}
             {item.safety_critical && <Badge className="bg-amber-100 text-amber-800">safety-critical</Badge>}
-          </div>
+          </p>
         </div>
       </div>
-      {others > 0 && (
-        <p className="mt-2 text-xs text-gray-500">
-          + {others} more item{others > 1 ? "s" : ""} · order total {usd(order.total)}
-        </p>
-      )}
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-gray-100 pt-3">
-        <div className="flex items-center gap-2.5">
-          <Truck className="h-5 w-5 text-gray-600" />
-          <div>
-            <p className="text-sm text-gray-800">Shipping status</p>
-            <p className="text-xs text-gray-500">
-              {delivered
-                ? `Delivered ${fmtDate(order.delivery_date!)}`
-                : `Estimated ${order.estimated_delivery_date ? fmtDate(order.estimated_delivery_date) : "unknown"}`}
-            </p>
-          </div>
+      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-gray-100 pt-2.5">
+        <div className="flex items-center gap-2">
+          <Truck className="h-4 w-4 text-gray-600" />
+          <span className="text-xs text-gray-600">
+            {delivered
+              ? `Delivered ${fmtDate(order.delivery_date!)}`
+              : `Estimated ${order.estimated_delivery_date ? fmtDate(order.estimated_delivery_date) : "unknown"}`}
+          </span>
         </div>
         <Badge className={delivered ? "bg-brand-100 text-brand-800" : "bg-sky-100 text-sky-800"}>
           {delivered ? "Delivered" : "In transit"}
@@ -784,12 +759,14 @@ function SupervisorPanel({
       ) : (
         <>
           {rules.escalations.length > 0 && (
-            <ul className="mb-3 space-y-1.5">
+            <ul className="mb-2 flex flex-wrap gap-1">
               {rules.escalations.map((e) => (
-                <li key={e.code} className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                  <span className="font-medium">{humanize(e.code)}</span>
-                  <span className="text-amber-700"> · §{e.clause}</span>
-                  <p className="text-xs text-amber-800">{e.reason}</p>
+                <li
+                  key={e.code}
+                  title={e.reason}
+                  className="cursor-help rounded-md bg-amber-50 px-2 py-1 text-xs font-medium text-amber-900"
+                >
+                  {humanize(e.code)} <span className="font-normal text-amber-700">§{e.clause}</span>
                 </li>
               ))}
             </ul>
@@ -797,13 +774,13 @@ function SupervisorPanel({
           {approval === "none" ? (
             <button
               onClick={onRequest}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+              className="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-semibold text-gray-800 hover:bg-gray-50"
             >
               Request approval
             </button>
           ) : (
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-800">
                 MC
               </span>
               <div className="flex-1 text-sm">

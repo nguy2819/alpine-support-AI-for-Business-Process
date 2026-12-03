@@ -141,15 +141,15 @@ export function policyChecks(order: Order | null, ex: Extraction, rules: RulesRe
 
 export function summaryBullets(order: Order | null, ex: Extraction, rules: RulesResult): string[] {
   const out: string[] = [];
-  const what = ISSUE_TITLE[ex.issue_type].toLowerCase();
+  const what = ISSUE_TITLE[ex.issue_type];
   out.push(
     ex.order_id
-      ? `Customer reports a ${what} for order ${ex.order_id}${order ? "" : " (order not found)"}.`
-      : `Customer reports a ${what} but gave no order number.`,
+      ? `${what}, order ${ex.order_id}${order ? "" : " (not found)"}.`
+      : `${what}; no order number given.`,
   );
   if (rules.item) out.push(`Item: ${rules.item.name} (${usd(rules.item.unit_price)}).`);
   if (order?.delivery_date && rules.daysSinceDelivery !== null) {
-    out.push(`Delivered ${fmtDate(order.delivery_date)}; message received on day ${rules.daysSinceDelivery}.`);
+    out.push(`Delivered ${fmtDate(order.delivery_date, false)}; written on day ${rules.daysSinceDelivery}.`);
   } else if (order) {
     out.push("Order is still in transit.");
   }
