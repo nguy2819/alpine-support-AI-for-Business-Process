@@ -22,7 +22,7 @@ Pattern: **the system suggests, a human decides.** The AI never sends replies or
 | `lib/extractSchema.ts` | Zod schema for the AI extraction |
 | `lib/manualEval.ts` | Scores pasted AI output (browser-safe): validation, hallucination checks, accuracy, consistency |
 | `lib/manualResults.ts` | Reads and writes saved results (server only) |
-| `prompts/extract_v1.txt`, `prompts/extract_v2.txt` | Prompts for the AI chat (simple and improved) |
+| `prompts/extract_v1.txt`, `prompts/extract_v2.txt`, `prompts/extract_v3.txt` | Prompts for the AI chat (simple, improved, and v2 with the injection and partly-opened fixes) |
 | `manual/cases_for_ai.txt` | The 25 messages for the AI, without answers |
 | `scripts/eval-manual.ts` | Scores one pasted run and saves it |
 | `results/raw/<label>.json` | AI output exactly as pasted |
@@ -45,8 +45,8 @@ npm run build
 
 # Claude API (needs ANTHROPIC_API_KEY in .env.local; costs money)
 npm run claude:extract -- --runs 1 --cases TC01   # quick test, not saved
-npm run claude:extract -- --runs 5                # v2 prompt, saves results/v2-claude-opus-run1..5
-npm run claude:extract -- --runs 3 --prompt v1    # v1 prompt for comparison
+npm run claude:extract -- --runs 5                # v3 prompt, saves results/v3-claude-opus-run1..5
+npm run claude:extract -- --runs 5 --prompt v2    # earlier prompts (v1, v2) for comparison
 npm run claude:replies                            # draft + grade 25 replies, saves results/replies/
 ```
 

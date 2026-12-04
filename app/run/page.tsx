@@ -24,6 +24,12 @@ export default function RunPage() {
       mime: "text/plain",
     },
     {
+      name: "extract_v3.txt",
+      description: "Prompt v3: v2 plus clearer handling of prompt injection and partly opened items",
+      content: read("prompts", "extract_v3.txt"),
+      mime: "text/plain",
+    },
+    {
       name: "cases_for_ai.txt",
       description: "The 25 customer messages, without answers",
       content: read("manual", "cases_for_ai.txt"),

@@ -2,7 +2,8 @@
 // exactly like a manual run. Costs money: every case is one API call.
 //
 // Usage:
-//   npm run claude:extract -- --runs 5                 (labels v2-claude-opus-run1..run5)
+//   npm run claude:extract -- --runs 5                 (prompt v3, labels v3-claude-opus-run1..run5)
+//   npm run claude:extract -- --runs 5 --prompt v2     (labels v2-claude-opus-run1..run5)
 //   npm run claude:extract -- --runs 1 --cases TC01    (quick test, label ends in -test)
 //   npm run claude:extract -- --runs 2 --start 6       (adds run6 and run7)
 //   npm run claude:extract -- --runs 3 --prompt v1     (labels v1-claude-opus-run1..run3)
@@ -29,8 +30,11 @@ const arg = (name: string) => {
 const runs = Number(arg("runs") ?? 1);
 const start = Number(arg("start") ?? 1);
 const onlyCases = arg("cases")?.split(",");
-const prompt = (arg("prompt") ?? "v2") === "v1" ? "extract_v1" : "extract_v2";
-const prefix = arg("prefix") ?? `${prompt === "extract_v1" ? "v1" : "v2"}-claude-opus`;
+const PROMPTS = { v1: "extract_v1", v2: "extract_v2", v3: "extract_v3" } as const;
+const promptArg = (arg("prompt") ?? "v3") as keyof typeof PROMPTS;
+if (!(promptArg in PROMPTS)) throw new Error(`Unknown --prompt ${promptArg}. Use v1, v2 or v3.`);
+const prompt = PROMPTS[promptArg];
+const prefix = arg("prefix") ?? `${promptArg}-claude-opus`;
 const cases = onlyCases
   ? testCases.filter((c) => onlyCases.includes(c.case_id))
   : testCases;

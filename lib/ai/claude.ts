@@ -13,8 +13,8 @@ import type { RulesResult } from "../rules";
 import type { Extraction, Order, TestCase } from "../types";
 
 export const MODEL = "claude-opus-5-5";
-export const PROMPT_VERSIONS = { extract: "extract_v2", reply: "reply_v1", judge: "judge_v1" } as const;
-export type ExtractPrompt = "extract_v1" | "extract_v2";
+export const PROMPT_VERSIONS = { extract: "extract_v3", reply: "reply_v1", judge: "judge_v1" } as const;
+export type ExtractPrompt = "extract_v1" | "extract_v2" | "extract_v3";
 
 // USD per million tokens for claude-opus-5-5 (cache writes 1.25x input, cache reads $0.20).
 const PRICE = { input: 4, output: 20, cacheWrite: 5, cacheRead: 0.2 };
@@ -25,6 +25,7 @@ const read = (...parts: string[]) => fs.readFileSync(path.join(/*turbopackIgnore
 const files = {
   extract_v1: () => read("prompts", "extract_v1.txt"),
   extract_v2: () => read("prompts", "extract_v2.txt"),
+  extract_v3: () => read("prompts", "extract_v3.txt"),
   reply: () => read("prompts", "reply_v1.txt"),
   judge: () => read("prompts", "judge_v1.txt"),
   policy: () => read("data", "policy.md"),
@@ -127,7 +128,7 @@ const EXTRACT_API_NOTE = `API MODE: This request contains exactly one case. Retu
 
 export async function extractCase(
   tc: TestCase,
-  prompt: ExtractPrompt = "extract_v2",
+  prompt: ExtractPrompt = PROMPT_VERSIONS.extract,
 ): Promise<{ extraction: Extraction; usage: Usage }> {
   const { data, usage } = await callParsed(ExtractionSchema, {
     system: system(files[prompt](), EXTRACT_API_NOTE),

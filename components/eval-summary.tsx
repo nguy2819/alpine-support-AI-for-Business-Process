@@ -12,6 +12,8 @@ interface GroupRow {
   bothMin: number;
   bothMax: number;
   bothMean: number;
+  /** Cases whose decision and escalation were correct in every run of the group; null when unknown. */
+  correctEveryRun: number | null;
   decisionConsistent: number | null;
   extractionConsistent: number | null;
 }
@@ -19,6 +21,7 @@ interface GroupRow {
 const DESCRIPTIONS: Record<string, string> = {
   "v1-claude-opus": "Claude Opus 5.5 via API, prompt v1, one call per case (automated)",
   "v2-claude-opus": "Claude Opus 5.5 via API, prompt v2, one call per case (automated)",
+  "v3-claude-opus": "Claude Opus 5.5 via API, prompt v3 (injection and partly-opened fixes), one call per case (automated)",
 };
 
 function groupRows(runs: RunResult[]): GroupRow[] {
@@ -27,6 +30,13 @@ function groupRows(runs: RunResult[]): GroupRow[] {
     const rs = runs.filter((r) => r.group === g);
     const both = rs.map((r) => r.bothCorrect);
     const c = consistencyOf(rs);
+    const caseIds = rs[0].cases.map((x) => x.caseId);
+    const correctEveryRun = caseIds.filter((id) =>
+      rs.every((r) => {
+        const x = r.cases.find((y) => y.caseId === id);
+        return !!x && x.decisionCorrect && x.escalateCorrect;
+      }),
+    ).length;
     return {
       group: g,
       description: DESCRIPTIONS[g] ?? rs[0].sourceFile,
@@ -35,6 +45,7 @@ function groupRows(runs: RunResult[]): GroupRow[] {
       bothMin: Math.min(...both),
       bothMax: Math.max(...both),
       bothMean: both.reduce((a, b) => a + b, 0) / both.length,
+      correctEveryRun,
       decisionConsistent: c.decisionConsistent,
       extractionConsistent: c.extractionConsistent,
     };
@@ -47,6 +58,8 @@ function groupRows(runs: RunResult[]): GroupRow[] {
     bothMin: Math.min(...g.bothCorrect),
     bothMax: Math.max(...g.bothCorrect),
     bothMean: g.bothCorrect.reduce((a, b) => a + b, 0) / g.bothCorrect.length,
+    // Per-case results of these runs were not kept, so this cannot be computed.
+    correctEveryRun: null,
     decisionConsistent: g.decisionConsistent,
     extractionConsistent: g.extractionConsistent,
   }));
@@ -65,6 +78,7 @@ export function ExperimentSummary({ runs }: { runs: RunResult[] }) {
             <th className="px-3 py-2">Configuration</th>
             <th className="px-3 py-2">Runs</th>
             <th className="px-3 py-2">Decision + escalation correct</th>
+            <th className="px-3 py-2">Correct in every run</th>
             <th className="px-3 py-2">Same decision every run</th>
             <th className="px-3 py-2">All fields identical every run</th>
           </tr>
@@ -81,6 +95,11 @@ export function ExperimentSummary({ runs }: { runs: RunResult[] }) {
                 {pct(Math.round(r.bothMean * 10) / 10, r.total)} avg
                 <span className="block text-xs text-slate-500">
                   range {r.bothMin}–{r.bothMax} of {r.total}
+                </span>
+              </td>
+              <td className="px-3 py-2 tabular-nums">
+                <span className={r.correctEveryRun === r.total ? "font-semibold text-emerald-700" : ""}>
+                  {cell(r.correctEveryRun, r.total)}
                 </span>
               </td>
               <td className="px-3 py-2 tabular-nums">{cell(r.decisionConsistent, r.total)}</td>

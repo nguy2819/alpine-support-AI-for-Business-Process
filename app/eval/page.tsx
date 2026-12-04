@@ -66,7 +66,8 @@ export default function EvalPage() {
   const s = runRulesEval();
   const failed = s.results.filter((r) => !r.passed);
   const runs = readRunResults();
-  const replyRuns = readReplyRuns();
+  // Newest prompt version first, matching the run order on the home page.
+  const replyRuns = readReplyRuns().sort((a, b) => b.sourceRun.localeCompare(a.sourceRun));
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-10 p-4 sm:p-6">
@@ -75,7 +76,7 @@ export default function EvalPage() {
           <h1 className="text-xl font-semibold">Experiment summary</h1>
           <p className="mt-1 text-sm text-slate-600">
             Every configuration reads the same 25 customer emails. Its extraction goes through the rules engine, and the
-            resulting decision and escalation are compared with the answer key. Consistency asks whether repeated runs
+            resulting decision and escalation are compared with the answer key. &ldquo;Correct in every run&rdquo; is the strictest score: a case counts only if every run of the configuration got it right. Consistency asks whether repeated runs
             of the same configuration give the same answer, right or wrong. The ChatGPT row comes from the team&apos;s
             earlier manual runs, which were scored the same way but whose raw outputs were not kept.
           </p>
@@ -86,7 +87,9 @@ export default function EvalPage() {
       {replyRuns.map((r) => (
         <section key={r.label} className="space-y-3">
           <div>
-            <h2 className="text-lg font-semibold">Reply quality</h2>
+            <h2 className="text-lg font-semibold">
+              Reply quality <span className="font-mono text-sm font-normal text-slate-500">({r.sourceRun})</span>
+            </h2>
             <p className="mt-1 text-sm text-slate-600">
               For each case, Claude drafts the customer reply from the rules decision. A second Claude call then grades
               the draft against a 6-point rubric (LLM as judge). A grade is a pass only when the judge is sure; the

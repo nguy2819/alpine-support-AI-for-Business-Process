@@ -24,10 +24,15 @@ function viewsFor(run: RunResult | null, replies: ReplyRun | undefined): CaseVie
 
 export default function Home() {
   const replyRuns = readReplyRuns();
-  // Runs with AI-drafted replies come first, so the workspace opens on the full pipeline.
+  // The newest prompt version comes first, so the workspace opens on the current pipeline.
+  // Within a version, runs with AI-drafted replies come first, then run1, run2, ...
+  const num = (label: string, re: RegExp) => Number(label.match(re)?.[1] ?? 0);
+  const hasReplies = (label: string) => Number(replyRuns.some((r) => r.sourceRun === label));
   const results = readRunResults().sort(
     (a, b) =>
-      Number(replyRuns.some((r) => r.sourceRun === b.label)) - Number(replyRuns.some((r) => r.sourceRun === a.label)),
+      num(b.label, /^v(\d+)-/) - num(a.label, /^v(\d+)-/) ||
+      hasReplies(b.label) - hasReplies(a.label) ||
+      num(a.label, /-run(\d+)$/) - num(b.label, /-run(\d+)$/),
   );
   const runs: RunViews[] = results.length
     ? results.map((r) => ({
