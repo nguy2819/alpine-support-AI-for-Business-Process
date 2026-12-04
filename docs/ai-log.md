@@ -127,3 +127,8 @@ The website now opens on the newest prompt version (v3 run1, with its replies), 
 - TC11 `item_condition` changed in 1 of 5 runs without changing the decision, which is why "all fields identical" is still 24/25.
 - Sentiment still differs from the answer key on the same 7 cases (see above).
 - The two rules were written after seeing which cases failed, so 100% on these 25 cases does not show that the prompt works on new emails. Next step: write a few new cases (for example a second, differently worded injection) and score v3 on them without changing the prompt.
+
+## Total API spend
+
+Claude Console shows $4.20 spent in total ($5.00 credit, $0.80 remaining as of 2026-12-03).
+The runs logged above add up to $3.40. The remaining $0.80 was not tracked per run: API connection tests, live-demo clicks on the website, and retried calls.
